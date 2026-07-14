@@ -1,7 +1,10 @@
-streamlit==1.45.1
-Pillow==11.2.1
+
+
 numpy==2.2.6
-requests==2.32.3
-opencv-python-headless==4.11.0.86
-rembg==2.0.67
-onnxruntime==1.22.0
+pandas==2.3.3
+Pillow<12
+requests==2.34.2
+streamlit==1.45.1
+opencv-python-headless==4.13.0.92
+rembg==2.0.69
+onnxruntime==1.23.2
