@@ -1,18 +1,54 @@
+import os
+import sys
 import json
-from datetime import datetime
-from io import BytesIO
 from pathlib import Path
+from io import BytesIO
 
 import numpy as np
 import streamlit as st
-from PIL import Image, ImageDraw, ImageFont
+from src.generate_posts import (
+    maybe_extract_subject,
+    paste_photo,
+    fit_name_font,
+)
+from PIL import (
+    Image,
+    ImageDraw,
+    ImageFont,
+    ImageOps,
+    ImageFilter,
+)
+# ----------------------------------------
+# Base directory for EXE + Python
+# ----------------------------------------
 
-from src.generate_posts import fit_name_font, maybe_extract_subject, paste_photo
+if getattr(sys, "frozen", False):
+    BASE_DIR = Path(sys._MEIPASS)
+else:
+    BASE_DIR = Path(__file__).resolve().parent
 
 
-CONFIG_PATH = Path("config.json")
+# ----------------------------------------
+# Resource helper
+# ----------------------------------------
+
+def resource_path(relative_path):
+    path = BASE_DIR / relative_path
+
+    if path.exists():
+        return path
+
+    if getattr(sys, "frozen", False):
+        exe_path = Path(sys.executable).parent / relative_path
+        if exe_path.exists():
+            return exe_path
+
+    return path
 
 
+# ----------------------------------------
+# Load config AFTER function exists
+# ----------------------------------------
 def load_config(config_path: Path) -> dict:
     with config_path.open("r", encoding="utf-8-sig") as f:
         return json.load(f)
@@ -21,6 +57,10 @@ def load_config(config_path: Path) -> dict:
 def save_config(config_path: Path, config: dict) -> None:
     with config_path.open("w", encoding="utf-8") as f:
         json.dump(config, f, indent=2)
+
+
+CONFIG_PATH = resource_path("config.json")
+config = load_config(CONFIG_PATH)
 
 
 def get_font_safe(font_path: Path, size: int) -> ImageFont.FreeTypeFont:
@@ -80,7 +120,7 @@ def paste_logo_preview(base: Image.Image, tcfg: dict) -> None:
         return
     logo_path = Path(logo_path_raw)
     if not logo_path.is_absolute():
-        logo_path = Path.cwd() / logo_path
+        logo_path = BASE_DIR / logo_path
     if not logo_path.exists():
         return
     logo = Image.open(logo_path).convert("RGBA")
@@ -107,7 +147,7 @@ def render_preview(
     tcfg = config["templates"][occasion]
     template_path = Path(tcfg["path"])
     if not template_path.is_absolute():
-        template_path = Path.cwd() / template_path
+        template_path = BASE_DIR / template_path
 
     base = Image.open(template_path).convert("RGBA")
     paste_logo_preview(base, tcfg)
@@ -132,7 +172,7 @@ def render_preview(
     draw = ImageDraw.Draw(base)
     font_path = Path(tcfg.get("name_font_path", config.get("default_font_path", "")))
     if not font_path.is_absolute():
-        font_path = Path.cwd() / font_path
+        font_path =  BASE_DIR / font_path
 
     name_box = tcfg["name_box"]
     render_name = employee_name.upper() if tcfg.get("name_uppercase", False) else employee_name
@@ -171,7 +211,7 @@ def render_anniversary_preview(
     tcfg = config["templates"]["employee_anniversary"]
     template_path = Path(tcfg["path"])
     if not template_path.is_absolute():
-        template_path = Path.cwd() / template_path
+        template_path = BASE_DIR / template_path
 
     base = Image.open(template_path).convert("RGBA")
     draw = ImageDraw.Draw(base)
@@ -196,7 +236,7 @@ def render_anniversary_preview(
 
     font_path = Path(tcfg.get("name_font_path", config.get("default_font_path", "")))
     if not font_path.is_absolute():
-        font_path = Path.cwd() / font_path
+        font_path = BASE_DIR / font_path
 
     # Heading ordinal (1ST, 2ND, ...)
     ord_box = tcfg["ordinal_box"]
@@ -251,7 +291,7 @@ def render_anniversary_preview(
     des_box = tcfg["designation_box"]
     des_font_path = Path(tcfg.get("designation_font_path", tcfg.get("name_font_path", config.get("default_font_path", ""))))
     if not des_font_path.is_absolute():
-        des_font_path = Path.cwd() / des_font_path
+        des_font_path = BASE_DIR / des_font_path
     des_font = get_font_safe(des_font_path, int(tcfg.get("designation_font_size", 36)))
     des_text = designation.upper() if tcfg.get("designation_uppercase", False) else designation
     des_bbox = draw.textbbox((0, 0), des_text, font=des_font)
@@ -277,12 +317,12 @@ def render_anniversary_preview(
 
         bold_font_path = Path(tcfg.get("description_bold_font_path", tcfg.get("description_font_path", tcfg.get("name_font_path", config.get("default_font_path", "")))))
         if not bold_font_path.is_absolute():
-            bold_font_path = Path.cwd() / bold_font_path
+            bold_font_path = BASE_DIR / bold_font_path
         bold_font = get_font_safe(bold_font_path, desc_font_size)
 
         desc_font_path = Path(tcfg.get("description_font_path", tcfg.get("name_font_path", config.get("default_font_path", ""))))
         if not desc_font_path.is_absolute():
-            desc_font_path = Path.cwd() / desc_font_path
+            desc_font_path = BASE_DIR / desc_font_path
         desc_font = get_font_safe(desc_font_path, desc_font_size)
 
         next_y = draw_wrapped_text(draw, first_line, bold_font, int(desc_box["x"]), int(desc_box["y"]), int(desc_box["width"]), desc_color, line_spacing=8)
@@ -337,7 +377,7 @@ def _get_template_overlay(template_key: str) -> Image.Image:
     tcfg = cfg["templates"][template_key]
     tpl_path = Path(tcfg["path"])
     if not tpl_path.is_absolute():
-        tpl_path = Path.cwd() / tpl_path
+        tpl_path = BASE_DIR / tpl_path
 
     out_w = int(tcfg.get("output_width", 1080))
     out_h = int(tcfg.get("output_height", 1080))
@@ -376,11 +416,11 @@ def render_welcome_preview(
 
     name_font_path = Path(tcfg.get("name_font_path", config.get("default_font_path", "")))
     if not name_font_path.is_absolute():
-        name_font_path = Path.cwd() / name_font_path
+        name_font_path = BASE_DIR / name_font_path
 
     des_font_path = Path(tcfg.get("designation_font_path", tcfg.get("name_font_path", config.get("default_font_path", ""))))
     if not des_font_path.is_absolute():
-        des_font_path = Path.cwd() / des_font_path
+        des_font_path = BASE_DIR / des_font_path
 
     # Overlay retrieved from cache (file load + transparency computation only
     # happens once per template on first use; free on all subsequent renders).
@@ -650,7 +690,7 @@ with welcome_tab:
             w_tcfg = config["templates"][template_key]
             template_path_check = Path(w_tcfg["path"])
             if not template_path_check.is_absolute():
-                template_path_check = Path.cwd() / template_path_check
+                template_path_check = BASE_DIR / template_path_check
             if not template_path_check.exists():
                 st.warning(f"Template image not found: {w_tcfg['path']}. Please add it to the templates/ folder.")
 

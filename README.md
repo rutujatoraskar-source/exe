@@ -1,129 +1,172 @@
-﻿---
-title: birthday-poster-studio
-emoji: 🎉
-colorFrom: yellow
-colorTo: gray
-sdk: streamlit
-sdk_version: 1.45.1
-python_version: "3.10"
-app_file: app.py
-pinned: false
+﻿# 🖼️ Emp Post Studio
+
+Emp Post Studio is a desktop application for generating professional employee posters for organizations. It allows users to quickly create Birthday, Work Anniversary, and Welcome posters using customizable templates and an easy-to-use interface.
+
+The application is built with **Python**, **Streamlit**, and **PySide6**, and can be packaged into a standalone Windows desktop application.
+
 ---
 
+## ✨ Features
 
-# Poster Studio (Employee / Manager Post Generator)
+- 🎂 Employee Birthday Posters
+- 🎉 Employee Work Anniversary Posters
+- 👋 Employee Welcome Posters (1–10 Employees)
+- 🖼️ Automatic Background Removal
+- 🔍 Live Poster Preview
+- 🎨 Adjustable Photo Position & Zoom
+- 📝 Customizable Name & Designation
+- 💾 High-Quality PNG Export
+- 🖥️ Desktop Application Support
+- ⚡ Local Execution (No Internet Required)
 
-This project generates branded posters by placing:
-- Employee photo
-- Employee name
-- Optional company logo
+---
 
-on pre-designed PNG templates.
+## 📁 Project Structure
 
-It supports:
-- Streamlit UI for HR team (`streamlit_app.py`)
-- Batch CSV generation (`src/generate_posts.py`)
+```text
+Emp-post-studio/
+│
+├── assets/                 # Icons and images
+├── templates/              # Poster templates
+├── src/                    # Poster generation logic
+├── app.py                  # Streamlit application
+├── launcher.py             # Desktop launcher
+├── config.json             # Application configuration
+├── installer.iss           # Inno Setup installer
+├── requirements.txt
+└── README.md
+```
 
-## Project Structure
+---
 
-- `streamlit_app.py`: Main UI app for non-technical users
-- `src/generate_posts.py`: Batch generator script
-- `config.json`: Template coordinates, font, color, and behavior
-- `templates/`: Base template PNGs
-- `assets/photos/`: Local photos (optional; UI also supports direct upload)
-- `assets/logo/`: Optional template logos
-- `requirements.txt`: Python dependencies
-- `run_generate.bat`: Optional Windows batch runner for CSV mode
+## 🚀 Installation
 
-## 1. Local Setup (Windows)
+### Clone the repository
 
-Run in PowerShell from project root:
+```bash
+git clone https://github.com/YOUR_USERNAME/Emp-post-studio.git
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+cd Emp-post-studio
+```
+
+---
+
+### Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+Activate it
+
+Windows
+
+```bash
+venv\Scripts\activate
+```
+
+---
+
+### Install dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-## 2. Run Streamlit UI (Recommended for HR)
+---
 
-```powershell
-streamlit run streamlit_app.py
+## ▶️ Run the Application
+
+```bash
+streamlit run app.py
 ```
 
-Then open:
-- `http://localhost:8501`
+or
 
-UI flow:
-1. Upload employee photo
-2. Enter employee name
-3. Adjust sliders (zoom, move, name settings if needed)
-4. Download final PNG
-
-
-## 3. Change Name Font
-
-Use template-specific font via `name_font_path` in `config.json`:
-
-```json
-"employee_birthday": {
-  "name_font_path": "assets/fonts/Anton-Regular.ttf"
-}
+```bash
+python launcher.py
 ```
 
-You can also use a Windows font directly:
+---
 
-```json
-"name_font_path": "C:/Windows/Fonts/impact.ttf"
+## 🏗️ Build Desktop Application
+
+### Build Streamlit Server
+
+```bash
+pyinstaller server.spec --clean
 ```
 
-If font file is missing, default font is used.
+### Build Desktop Launcher
 
-## 4. Important Config Keys
-
-In each template block (`config.json -> templates -> <template_key>`):
-- `path`: Template PNG path
-- `photo_box`: `x`, `y`, `width`, `height`, `photo_scale`, offsets
-- `name_box`: Name text area
-- `name_color`
-- `max_font_size`, `min_font_size`
-- `name_uppercase`
-- `name_font_path` (optional per-template override)
-- `logo_path`, `logo_box` (optional)
-
-All coordinates are pixel-based.
-
-## 6. Hugging Face Spaces Deployment
-
-Current HF flow commonly uses Docker + Streamlit template.
-
-1. Create Space on Hugging Face
-2. Select `Docker`
-3. Choose Streamlit starter/template
-4. Push this project files (exclude local runtime folders)
-
-Recommended `.gitignore`:
-
-```gitignore
-.venv/
-__pycache__/
-output/
-.u2net/
-node_modules/
-*.pyc
+```bash
+pyinstaller launcher.spec --clean
 ```
 
-## 7. Troubleshooting
+The generated files will be available in:
 
-- `No pyvenv.cfg file`
-  - `.venv` is broken; recreate virtual environment.
+```text
+dist/server/
+```
 
-- `WinError 10054` in Streamlit logs
-  - Usually harmless socket disconnect on Windows; app still runs.
+---
 
-- Photo not found
-  - Check `photo_path` spelling and file location.
+## 📦 Create Windows Installer
 
-- Font not matching
-  - Set `name_font_path` for that specific template and restart app.
+Compile the installer using **Inno Setup**.
+
+```text
+installer.iss
+```
+
+The installer will be generated inside:
+
+```text
+Installer/
+```
+
+---
+
+## 🛠️ Technologies Used
+
+- Python 3.11
+- Streamlit
+- PySide6
+- Pillow (PIL)
+- NumPy
+- PyInstaller
+- Inno Setup
+
+---
+
+## 📸 Supported Posters
+
+- Employee Birthday
+- Employee Anniversary
+- Employee Welcome (1–10 Employees)
+
+---
+
+## ⚙️ Configuration
+
+All template settings are stored in:
+
+```text
+config.json
+```
+
+You can customize:
+
+- Template Paths
+- Photo Position
+- Font Size
+- Font Color
+- Logo
+- Text Alignment
+- Output Size
+
+without modifying the source code.
+
+---
+
+Built with ❤️ using Python, Streamlit, and PySide6.

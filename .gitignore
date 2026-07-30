@@ -1,14 +1,18 @@
-.venv/
-__pycache__/
-output/
-.u2net/
-node_modules/
-assets/photos/
-*.jpg
-*.jpeg
-*.webp
+# Virtual environment
+venv/
 
-# Allow template images
-!templates/*.jpg
-!templates/*.jpeg
-!templates/*.png
+# Build outputs
+build/
+dist/
+Installer/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
