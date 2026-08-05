@@ -182,6 +182,8 @@ exe = EXE(
     exclude_binaries=True,
 
     name="server",
+    
+    icon="icon.ico",
 
     debug=False,
 
